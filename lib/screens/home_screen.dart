@@ -1,0 +1,808 @@
+import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
+import '../data/repertoires.dart';
+import '../models/repertoire.dart';
+import '../widgets/repertoire_card.dart';
+import '../widgets/category_card.dart';
+import 'details_screen.dart';
+import 'quiz_screen.dart';
+import 'profile_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  final String nomeUsuario;
+  const HomeScreen({super.key, required this.nomeUsuario});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _navIndex = 0;
+  final TextEditingController _searchController = TextEditingController();
+  String _busca = '';
+  String? _categoriaFiltro;
+
+  List<Repertorio> get _filtrados {
+    return repertorios.where((r) {
+      final buscaOk = _busca.isEmpty ||
+          r.titulo.toLowerCase().contains(_busca.toLowerCase()) ||
+          r.autor.toLowerCase().contains(_busca.toLowerCase()) ||
+          r.categoria.toLowerCase().contains(_busca.toLowerCase()) ||
+          r.citacao.toLowerCase().contains(_busca.toLowerCase());
+      final catOk = _categoriaFiltro == null || r.categoria == _categoriaFiltro;
+      return buscaOk && catOk;
+    }).toList();
+  }
+
+  List<Repertorio> get _favoritos =>
+      repertorios.where((r) => r.isFavorito).toList();
+
+  List<Repertorio> get _destaques {
+    final marcados = repertorios.where((r) => r.destaque).toList();
+    return marcados.isNotEmpty ? marcados : repertorios.take(6).toList();
+  }
+
+  void _toggleFavorito(Repertorio r) {
+    setState(() => r.isFavorito = !r.isFavorito);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // ─── ABA DASHBOARD ───────────────────────────────────────────────
+  Widget _buildDashboard() {
+    final total = repertorios.length;
+    final favCount = _favoritos.length;
+    final categorias = getCategorias();
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header com gradiente
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppTheme.primary, AppTheme.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(28),
+                bottomRight: Radius.circular(28),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Olá, ${_primeiroNome(widget.nomeUsuario)} 👋',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Pronto para arrasar na redação?',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: AppTheme.accent,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: const Icon(
+                        Icons.menu_book_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                // Stats row
+                Row(
+                  children: [
+                    _StatCard(
+                      valor: '$total',
+                      label: 'Repertórios',
+                      icone: Icons.library_books_rounded,
+                    ),
+                    const SizedBox(width: 12),
+                    _StatCard(
+                      valor: '${categorias.length}',
+                      label: 'Categorias',
+                      icone: Icons.category_rounded,
+                    ),
+                    const SizedBox(width: 12),
+                    _StatCard(
+                      valor: '$favCount',
+                      label: 'Favoritos',
+                      icone: Icons.bookmark_rounded,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Quiz rápido
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GestureDetector(
+              onTap: () => setState(() => _navIndex = 4),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFD4A04A), Color(0xFFB07C2A)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.quiz_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Testar conhecimento',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'Quiz de repertórios e citações',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Explorar por categoria
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Text(
+                  'Explorar por Tema',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => setState(() => _navIndex = 1),
+                  child: const Text(
+                    'Ver todas',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.primaryLighter,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 118,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: categorias.length,
+              itemBuilder: (context, i) {
+                final cat = categorias[i];
+                final cor = AppTheme.getCategoryColor(cat);
+                final icone = AppTheme.getCategoryIcon(cat);
+                final qtd =
+                    repertorios.where((r) => r.categoria == cat).length;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _categoriaFiltro = cat;
+                      _navIndex = 2;
+                    });
+                  },
+                  child: Container(
+                    width: 112,
+                    margin: const EdgeInsets.only(right: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppTheme.divider),
+                    ),
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: cor.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(icone, color: cor, size: 22),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          cat,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textDark,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$qtd itens',
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: AppTheme.textLight,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Recentes
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Text(
+                  'Repertórios em Destaque',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => setState(() => _navIndex = 2),
+                  child: const Text(
+                    'Ver todos',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.primaryLighter,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          ..._destaques.map((r) => RepertorioCard(
+                repertorio: r,
+                onFavoritoToggle: () => _toggleFavorito(r),
+                onTap: () => _abrirDetalhes(r),
+              )),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+
+
+  // ─── ABA CATEGORIAS ──────────────────────────────────────────────
+  Widget _buildCategorias() {
+    final cats = getCategorias();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Cabecalho(
+          titulo: 'Categorias',
+          subtitulo: 'Explore repertórios por tema',
+        ),
+        Expanded(
+          child: GridView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.05,
+            ),
+            itemCount: cats.length,
+            itemBuilder: (context, index) {
+              final cat = cats[index];
+              final qtd = repertorios.where((r) => r.categoria == cat).length;
+              return CategoriaCard(
+                titulo: cat,
+                icone: AppTheme.getCategoryIcon(cat),
+                cor: AppTheme.getCategoryColor(cat),
+                quantidade: qtd,
+                onTap: () {
+                  setState(() {
+                    _categoriaFiltro = cat;
+                    _navIndex = 2;
+                  });
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── ABA REPERTÓRIOS / PESQUISA ──────────────────────────────────
+  Widget _buildRepertorios() {
+    return Column(
+      children: [
+        Container(
+          color: AppTheme.cream,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Repertórios',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                  ),
+                  if (_categoriaFiltro != null)
+                    GestureDetector(
+                      onTap: () =>
+                          setState(() => _categoriaFiltro = null),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _categoriaFiltro!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.close,
+                                size: 14, color: AppTheme.primary),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _busca = v),
+                decoration: InputDecoration(
+                  hintText: 'Buscar por título, autor ou tema...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _busca.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _busca = '');
+                          },
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 34,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _Chip(
+                      label: 'Todos',
+                      selecionado: _categoriaFiltro == null,
+                      onTap: () => setState(() => _categoriaFiltro = null),
+                    ),
+                    ...getCategorias().map((cat) => _Chip(
+                          label: cat,
+                          selecionado: _categoriaFiltro == cat,
+                          onTap: () => setState(() =>
+                              _categoriaFiltro =
+                                  _categoriaFiltro == cat ? null : cat),
+                        )),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '${_filtrados.length} resultado${_filtrados.length != 1 ? 's' : ''}',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textLight,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: _filtrados.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.search_off_rounded,
+                          size: 56, color: AppTheme.divider),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Nenhum resultado encontrado',
+                        style: TextStyle(color: AppTheme.textLight),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  itemCount: _filtrados.length,
+                  itemBuilder: (context, index) {
+                    final r = _filtrados[index];
+                    return RepertorioCard(
+                      repertorio: r,
+                      onFavoritoToggle: () => _toggleFavorito(r),
+                      onTap: () => _abrirDetalhes(r),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  // ─── ABA FAVORITOS ───────────────────────────────────────────────
+  Widget _buildFavoritos() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Cabecalho(
+          titulo: 'Favoritos',
+          subtitulo: _favoritos.isEmpty
+              ? 'Salve repertórios para revisão rápida'
+              : '${_favoritos.length} repertório${_favoritos.length != 1 ? 's' : ''} salvos',
+        ),
+        Expanded(
+          child: _favoritos.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: AppTheme.creamDark,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.bookmark_border_rounded,
+                          size: 48,
+                          color: AppTheme.primaryLighter,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Nenhum favorito ainda',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textDark,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Toque em 🔖 em qualquer\nrepertório para salvar aqui.',
+                        textAlign: TextAlign.center,
+                        style:
+                            TextStyle(color: AppTheme.textLight, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  itemCount: _favoritos.length,
+                  itemBuilder: (context, index) {
+                    final r = _favoritos[index];
+                    return RepertorioCard(
+                      repertorio: r,
+                      onFavoritoToggle: () => _toggleFavorito(r),
+                      onTap: () => _abrirDetalhes(r),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  void _abrirDetalhes(Repertorio r) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DetalhesScreen(
+          repertorio: r,
+          onFavoritoToggle: () => _toggleFavorito(r),
+        ),
+      ),
+    ).then((_) => setState(() {}));
+  }
+
+  String _primeiroNome(String nome) {
+    final partes = nome.split(' ');
+    final primeiro = partes.first;
+    if (primeiro.length > 12) return primeiro.substring(0, 12);
+    return primeiro;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screens = [
+      _buildDashboard(),
+      _buildCategorias(),
+      _buildRepertorios(),
+      _buildFavoritos(),
+      const QuizScreen(),
+      ProfileScreen(
+    nomeUsuario: widget.nomeUsuario,
+  ),
+    ];
+
+    return Scaffold(
+      backgroundColor: AppTheme.cream,
+      body: SafeArea(child: screens[_navIndex]),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: AppTheme.divider)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _navIndex,
+          onDestinationSelected: (i) => setState(() => _navIndex = i),
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard_rounded),
+              label: 'Início',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.category_outlined),
+              selectedIcon: Icon(Icons.category_rounded),
+              label: 'Categorias',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.search_outlined),
+              selectedIcon: Icon(Icons.search_rounded),
+              label: 'Repertórios',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bookmark_outline),
+              selectedIcon: Icon(Icons.bookmark_rounded),
+              label: 'Favoritos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.quiz_outlined),
+              selectedIcon: Icon(Icons.quiz_rounded),
+              label: 'Quiz',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Perfil',
+           ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Widgets auxiliares ────────────────────────────────────────────
+class _StatCard extends StatelessWidget {
+  final String valor;
+  final String label;
+  final IconData icone;
+
+  const _StatCard({
+    required this.valor,
+    required this.label,
+    required this.icone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            Icon(icone, color: AppTheme.accentLight, size: 20),
+            const SizedBox(height: 6),
+            Text(
+              valor,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.7),
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Cabecalho extends StatelessWidget {
+  final String titulo;
+  final String subtitulo;
+
+  const _Cabecalho({required this.titulo, required this.subtitulo});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            titulo,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textDark,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitulo,
+            style: const TextStyle(fontSize: 13, color: AppTheme.textLight),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  final String label;
+  final bool selecionado;
+  final VoidCallback onTap;
+
+  const _Chip({
+    required this.label,
+    required this.selecionado,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: selecionado ? AppTheme.primary : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selecionado ? AppTheme.primary : AppTheme.divider,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: selecionado ? Colors.white : AppTheme.textMid,
+          ),
+        ),
+      ),
+    );
+  }
+}
