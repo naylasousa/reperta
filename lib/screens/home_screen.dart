@@ -7,6 +7,7 @@ import '../widgets/category_card.dart';
 import 'details_screen.dart';
 import 'quiz_screen.dart';
 import 'profile_screen.dart';
+import 'essay_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String nomeUsuario;
@@ -626,15 +627,17 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      _buildDashboard(),
-      _buildCategorias(),
-      _buildRepertorios(),
-      _buildFavoritos(),
-      const QuizScreen(),
-      ProfileScreen(
+  _buildDashboard(),
+  _buildCategorias(),
+  _buildRepertorios(),
+  _buildFavoritos(),
+  const QuizScreen(),
+  const EssayScreen(),
+  ProfileScreen(
     nomeUsuario: widget.nomeUsuario,
   ),
-    ];
+];
+    
 
     return Scaffold(
       backgroundColor: AppTheme.cream,
@@ -678,10 +681,17 @@ class _HomeScreenState extends State<HomeScreen> {
               label: 'Quiz',
             ),
             NavigationDestination(
+            icon: Icon(Icons.edit_note_outlined),
+            selectedIcon: Icon(Icons.edit_note),
+            label: 'Redação',
+            ),  
+            NavigationDestination(
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person),
               label: 'Perfil',
            ),
+           
+           
           ],
         ),
       ),

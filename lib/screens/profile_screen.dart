@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../data/repertoires.dart';
+import '../services/auth_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final String nomeUsuario;
@@ -128,13 +129,9 @@ class ProfileScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Funcionalidade em breve!'),
-                          ),
-                        );
-                      },
+                    onPressed: () {
+                     Navigator.pushNamed(context, "/editProfile");
+                     } ,
                       icon: const Icon(Icons.edit_rounded, size: 18),
                       label: const Text('Editar Perfil'),
                       style: ElevatedButton.styleFrom(
@@ -176,15 +173,23 @@ class ProfileScreen extends StatelessWidget {
                                 onPressed: () => Navigator.pop(context),
                                 child: const Text('Cancelar'),
                               ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.popUntil(context, (r) => r.isFirst);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red.shade600,
-                                ),
-                                child: const Text('Sair'),
-                              ),
+                             ElevatedButton(
+                             onPressed: () async {
+                              Navigator.pop(context);
+
+                            await AuthService().sair();
+
+                             Navigator.pushNamedAndRemoveUntil(
+                             context,
+                             "/login",
+                           (route) => false,
+                            );
+                             },
+                            style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                             ),
+                            child: const Text("Sair"),
+                             ),
                             ],
                           ),
                         );

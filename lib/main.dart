@@ -4,6 +4,8 @@ import 'core/theme/app_theme.dart';
 import 'screens/login_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'screens/edit_profile_screen.dart';
+import 'screens/essay_screen.dart';
 
 
 void main() async {
@@ -33,6 +35,13 @@ class RepertaApp extends StatelessWidget {
       title: 'Reperta+',
       theme: AppTheme.lightTheme,
       home: const LoginScreen(),
+      routes: {
+
+"/essay": (context) => const EssayScreen(),
+
+"/editProfile": (context) => const EditProfileScreen(),
+
+},
     );
   }
 }
