@@ -21,17 +21,38 @@ class _LoginScreenState extends State<LoginScreen>
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
   final AuthService _authService = AuthService();
-  Future<void> _loginGoogle() async {
-  final user = await _authService.entrarComGoogle();
+ Future<void> _loginGoogle() async {
+  try {
+    final user = await _authService.entrarComGoogle();
 
-  if (user != null && mounted) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => HomeScreen(
-          nomeUsuario: user.displayName ?? 'Usuário',
+    print("Resultado Login Google:");
+    print(user);
+
+    if (user != null && mounted) {
+      print("Entrou!");
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(
+            nomeUsuario: "Usuário",
+          ),
         ),
-      ),
+      );
+    } else {
+      print("Usuário veio nulo");
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Falha ao entrar com Google."),
+        ),
+      );
+    }
+  } catch (e) {
+    print(e);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.toString())),
     );
   }
 }

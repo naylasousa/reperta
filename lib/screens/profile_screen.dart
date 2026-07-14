@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../data/repertoires.dart';
 import '../services/auth_service.dart';
+import 'login_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ProfileScreen extends StatelessWidget {
   final String nomeUsuario;
@@ -13,6 +15,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+final nome = user?.displayName ?? nomeUsuario;
+final email = user?.email ?? '';
     final totalRepertorios = repertorios.length;
     final totalCategorias = getCategorias().length;
     final totalFavoritos = repertorios.where((r) => r.isFavorito).length;
@@ -54,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
                         radius: 42,
                         backgroundColor: Colors.white,
                         child: Text(
-                          nomeUsuario[0].toUpperCase(),
+                          nome.isNotEmpty ? nome[0].toUpperCase() : "U",
                           style: const TextStyle(
                             fontSize: 34,
                             fontWeight: FontWeight.w800,
@@ -66,7 +71,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    nomeUsuario,
+                     nome,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -116,9 +121,8 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   const _SectionTitle(titulo: 'Informações'),
                   const SizedBox(height: 12),
-                  _ItemPerfil(icon: Icons.person_rounded, titulo: 'Nome', valor: nomeUsuario),
-                  _ItemPerfil(icon: Icons.email_rounded, titulo: 'E-mail', valor: '$nomeUsuario@email.com'),
-                  _ItemPerfil(icon: Icons.school_rounded, titulo: 'Curso', valor: 'Técnico em Informática para Internet'),
+                  _ItemPerfil( icon: Icons.person_rounded, titulo: 'Nome', valor: nome,),
+                  _ItemPerfil(icon: Icons.email_rounded,titulo: 'E-mail',valor: email,),
                   _ItemPerfil(icon: Icons.calendar_month_rounded, titulo: 'Membro desde', valor: 'Junho de 2026'),
 
                   const SizedBox(height: 24),
@@ -179,11 +183,13 @@ class ProfileScreen extends StatelessWidget {
 
                             await AuthService().sair();
 
-                             Navigator.pushNamedAndRemoveUntil(
-                             context,
-                             "/login",
-                           (route) => false,
-                            );
+                             Navigator.pushAndRemoveUntil(
+                               context,
+                                MaterialPageRoute(
+                                 builder: (_) => const LoginScreen(),
+                                  ),
+                                (route) => false,
+                                );
                              },
                             style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.red,

@@ -1,5 +1,4 @@
 {
-  
   "project_info": {
     "project_number": "985763204604",
     "project_id": "flutter-application-a449f",
@@ -8,48 +7,20 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:985763204604:android:987c7151dfb79f20587679",
-        "android_client_info": {
-          "package_name": "com.gabi.flutter_application_1"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "985763204604-1t2q9hhd6s4kv0utj1jvic23q6up4a3r.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyDyhPXuzTi3ZjlhufFeiM1sT0GXtMg8K_E"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "985763204604-1t2q9hhd6s4kv0utj1jvic23q6up4a3r.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "985763204604-9cb1j5gkcrvvim621tfcp2mfq0pnku3c.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.flutterApplication1"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
         "mobilesdk_app_id": "1:985763204604:android:4402fe61a7a974a9587679",
         "android_client_info": {
           "package_name": "com.gabi.flutter_application_1"
         }
       },
       "oauth_client": [
+        {
+          "client_id": "985763204604-5ft1k5qgugblv5dc5hfa88un505cv0me.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gabi.flutter_application_1",
+            "certificate_hash": "d2a992541c7e8f76c0d7d2d39d5d4d4a20941c8b"
+          }
+        },
         {
           "client_id": "985763204604-1t2q9hhd6s4kv0utj1jvic23q6up4a3r.apps.googleusercontent.com",
           "client_type": 3

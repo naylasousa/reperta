@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class EditProfileScreen extends StatefulWidget {
 
@@ -64,19 +65,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
             ElevatedButton(
 
-              onPressed: () {
+              onPressed: () async {
+  final novoNome = nome.text.trim();
+  final novoEmail = email.text.trim();
 
-                ScaffoldMessenger.of(context).showSnackBar(
+  try {
+    final user = FirebaseAuth.instance.currentUser;
 
-                  const SnackBar(
+    if (user != null) {
+      await user.updateDisplayName(novoNome);
+      await user.reload();
 
-                    content: Text("Perfil atualizado"),
+        final atualizado = FirebaseAuth.instance.currentUser;
 
-                  ),
+         print("ANTES: ${user.displayName}");
+         print("DEPOIS: ${atualizado?.displayName}");
 
-                );
+      if (novoEmail.isNotEmpty && novoEmail != user.email) {
+        await user.verifyBeforeUpdateEmail(novoEmail);
+      }
+    }
 
-              },
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Perfil atualizado")),
+    );
+
+    Navigator.pop(context);
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Erro: $e")),
+    );
+  }
+},
 
               child: const Text("Salvar"),
 

@@ -24,10 +24,12 @@ class AuthService {
           await _auth.signInWithCredential(credencial);
 
       return userCredential.user;
-    } catch (e) {
-      print(e);
-      return null;
-    }
+    }catch (e, s) {
+  print("ERRO GOOGLE:");
+  print(e);
+  print(s);
+  rethrow;
+}
   }
 
   Future<void> sair() async {
