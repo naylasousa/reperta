@@ -19,11 +19,15 @@ class DetalhesScreen extends StatefulWidget {
 
 class _DetalhesScreenState extends State<DetalhesScreen> {
   void _copiarCitacao() {
-    Clipboard.setData(ClipboardData(
-        text:
-            '"${widget.repertorio.citacao}" — ${widget.repertorio.autor}'));
+    Clipboard.setData(
+      ClipboardData(
+        text: '"${widget.repertorio.citacao}" — ${widget.repertorio.autor}',
+      ),
+    );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('✓ Citação copiada para a área de transferência!')),
+      const SnackBar(
+        content: Text('✓ Citação copiada para a área de transferência!'),
+      ),
     );
   }
 
@@ -76,12 +80,16 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: cor.withOpacity(0.3),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                                color: cor.withOpacity(0.5), width: 1),
+                              color: cor.withOpacity(0.5),
+                              width: 1,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -153,7 +161,9 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 10),
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
                             color: cor.withOpacity(0.08),
                             borderRadius: const BorderRadius.only(
@@ -163,8 +173,11 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.format_quote_rounded,
-                                  color: cor, size: 18),
+                              Icon(
+                                Icons.format_quote_rounded,
+                                color: cor,
+                                size: 18,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 'Citação',
@@ -179,7 +192,9 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                                 onTap: _copiarCitacao,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: cor.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(8),
@@ -187,15 +202,19 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.copy_rounded,
-                                          size: 13, color: cor),
+                                      Icon(
+                                        Icons.copy_rounded,
+                                        size: 13,
+                                        color: cor,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         'Copiar',
                                         style: TextStyle(
-                                            fontSize: 11,
-                                            color: cor,
-                                            fontWeight: FontWeight.w600),
+                                          fontSize: 11,
+                                          color: cor,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ],
                                   ),

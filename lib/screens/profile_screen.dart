@@ -8,16 +8,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 class ProfileScreen extends StatelessWidget {
   final String nomeUsuario;
 
-  const ProfileScreen({
-    super.key,
-    required this.nomeUsuario,
-  });
+  const ProfileScreen({super.key, required this.nomeUsuario});
 
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-final nome = user?.displayName ?? nomeUsuario;
-final email = user?.email ?? '';
+    final nome = user?.displayName ?? nomeUsuario;
+    final email = user?.email ?? '';
     final totalRepertorios = repertorios.length;
     final totalCategorias = getCategorias().length;
     final totalFavoritos = repertorios.where((r) => r.isFavorito).length;
@@ -71,7 +68,7 @@ final email = user?.email ?? '';
                   ),
                   const SizedBox(height: 14),
                   Text(
-                     nome,
+                    nome,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -81,7 +78,10 @@ final email = user?.email ?? '';
                   ),
                   const SizedBox(height: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.18),
                       borderRadius: BorderRadius.circular(20),
@@ -100,7 +100,10 @@ final email = user?.email ?? '';
                   // ─── Stats rápidas ──────────────────────────────
                   Row(
                     children: [
-                      _StatMini(valor: '$totalRepertorios', label: 'Repertórios'),
+                      _StatMini(
+                        valor: '$totalRepertorios',
+                        label: 'Repertórios',
+                      ),
                       _Divider(),
                       _StatMini(valor: '$totalCategorias', label: 'Categorias'),
                       _Divider(),
@@ -121,9 +124,21 @@ final email = user?.email ?? '';
                 children: [
                   const _SectionTitle(titulo: 'Informações'),
                   const SizedBox(height: 12),
-                  _ItemPerfil( icon: Icons.person_rounded, titulo: 'Nome', valor: nome,),
-                  _ItemPerfil(icon: Icons.email_rounded,titulo: 'E-mail',valor: email,),
-                  _ItemPerfil(icon: Icons.calendar_month_rounded, titulo: 'Membro desde', valor: 'Junho de 2026'),
+                  _ItemPerfil(
+                    icon: Icons.person_rounded,
+                    titulo: 'Nome',
+                    valor: nome,
+                  ),
+                  _ItemPerfil(
+                    icon: Icons.email_rounded,
+                    titulo: 'E-mail',
+                    valor: email,
+                  ),
+                  _ItemPerfil(
+                    icon: Icons.calendar_month_rounded,
+                    titulo: 'Membro desde',
+                    valor: 'Junho de 2026',
+                  ),
 
                   const SizedBox(height: 24),
                   const _SectionTitle(titulo: 'Conta'),
@@ -133,9 +148,9 @@ final email = user?.email ?? '';
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                    onPressed: () {
-                     Navigator.pushNamed(context, "/editProfile");
-                     } ,
+                      onPressed: () {
+                        Navigator.pushNamed(context, "/editProfile");
+                      },
                       icon: const Icon(Icons.edit_rounded, size: 18),
                       label: const Text('Editar Perfil'),
                       style: ElevatedButton.styleFrom(
@@ -177,25 +192,25 @@ final email = user?.email ?? '';
                                 onPressed: () => Navigator.pop(context),
                                 child: const Text('Cancelar'),
                               ),
-                             ElevatedButton(
-                             onPressed: () async {
-                              Navigator.pop(context);
+                              ElevatedButton(
+                                onPressed: () async {
+                                  Navigator.pop(context);
 
-                            await AuthService().sair();
+                                  await AuthService().sair();
 
-                             Navigator.pushAndRemoveUntil(
-                               context,
-                                MaterialPageRoute(
-                                 builder: (_) => const LoginScreen(),
-                                  ),
-                                (route) => false,
-                                );
-                             },
-                            style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
-                             ),
-                            child: const Text("Sair"),
-                             ),
+                                  Navigator.pushAndRemoveUntil(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const LoginScreen(),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                ),
+                                child: const Text("Sair"),
+                              ),
                             ],
                           ),
                         );

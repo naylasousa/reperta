@@ -11,8 +11,7 @@ class QuizScreen extends StatefulWidget {
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen>
-    with TickerProviderStateMixin {
+class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
   late List<_Pergunta> _perguntas;
   int _atual = 0;
   int _acertos = 0;
@@ -29,8 +28,7 @@ class _QuizScreenState extends State<QuizScreen>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _progressValue =
-        Tween<double>(begin: 0, end: 0).animate(_progressAnim);
+    _progressValue = Tween<double>(begin: 0, end: 0).animate(_progressAnim);
     _iniciarQuiz();
   }
 
@@ -46,12 +44,13 @@ class _QuizScreenState extends State<QuizScreen>
     final selecionados = embaralhados.take(6).toList();
 
     _perguntas = selecionados.map((r) {
-      final outrosAutores = repertorios
-          .where((x) => x.id != r.id)
-          .map((x) => x.autor)
-          .toSet()
-          .toList()
-        ..shuffle(rng);
+      final outrosAutores =
+          repertorios
+              .where((x) => x.id != r.id)
+              .map((x) => x.autor)
+              .toSet()
+              .toList()
+            ..shuffle(rng);
       final opcoes = [r.autor, ...outrosAutores.take(3)]..shuffle(rng);
       final correta = opcoes.indexOf(r.autor);
       return _Pergunta(
@@ -78,10 +77,7 @@ class _QuizScreenState extends State<QuizScreen>
     _progressValue = Tween<double>(
       begin: _progressValue.value,
       end: novoValor,
-    ).animate(CurvedAnimation(
-      parent: _progressAnim,
-      curve: Curves.easeInOut,
-    ));
+    ).animate(CurvedAnimation(parent: _progressAnim, curve: Curves.easeInOut));
     _progressAnim.forward(from: 0);
   }
 
@@ -114,14 +110,18 @@ class _QuizScreenState extends State<QuizScreen>
     final cor = excelente
         ? const Color(0xFF2E8B57)
         : bom
-            ? AppTheme.accent
-            : const Color(0xFFB03A2E);
-    final emoji = excelente ? '🏆' : bom ? '👍' : '📚';
+        ? AppTheme.accent
+        : const Color(0xFFB03A2E);
+    final emoji = excelente
+        ? '🏆'
+        : bom
+        ? '👍'
+        : '📚';
     final msg = excelente
         ? 'Excelente! Você domina os repertórios!'
         : bom
-            ? 'Bom trabalho! Continue praticando!'
-            : 'Continue estudando, você vai melhorar!';
+        ? 'Bom trabalho! Continue praticando!'
+        : 'Continue estudando, você vai melhorar!';
 
     return Center(
       child: SingleChildScrollView(
@@ -197,8 +197,7 @@ class _QuizScreenState extends State<QuizScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(_perguntas.length, (i) {
-                final acertou =
-                    i < _perguntas.length; // simplificado para demo
+                final acertou = i < _perguntas.length; // simplificado para demo
                 return Expanded(
                   child: Container(
                     height: 8,
@@ -267,7 +266,9 @@ class _QuizScreenState extends State<QuizScreen>
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF2E8B57).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
@@ -311,11 +312,13 @@ class _QuizScreenState extends State<QuizScreen>
                       // Categoria badge
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.getCategoryColor(
-                                  _perguntas[_atual].categoria)
-                              .withOpacity(0.12),
+                            _perguntas[_atual].categoria,
+                          ).withOpacity(0.12),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -323,10 +326,12 @@ class _QuizScreenState extends State<QuizScreen>
                           children: [
                             Icon(
                               AppTheme.getCategoryIcon(
-                                  _perguntas[_atual].categoria),
+                                _perguntas[_atual].categoria,
+                              ),
                               size: 13,
                               color: AppTheme.getCategoryColor(
-                                  _perguntas[_atual].categoria),
+                                _perguntas[_atual].categoria,
+                              ),
                             ),
                             const SizedBox(width: 5),
                             Text(
@@ -335,7 +340,8 @@ class _QuizScreenState extends State<QuizScreen>
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.getCategoryColor(
-                                    _perguntas[_atual].categoria),
+                                  _perguntas[_atual].categoria,
+                                ),
                               ),
                             ),
                           ],
@@ -364,8 +370,11 @@ class _QuizScreenState extends State<QuizScreen>
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.help_outline_rounded,
-                                    size: 16, color: AppTheme.primaryLighter),
+                                const Icon(
+                                  Icons.help_outline_rounded,
+                                  size: 16,
+                                  color: AppTheme.primaryLighter,
+                                ),
                                 const SizedBox(width: 6),
                                 const Text(
                                   'De quem é esta citação?',
@@ -441,7 +450,9 @@ class _QuizScreenState extends State<QuizScreen>
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 220),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 14),
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
                               decoration: BoxDecoration(
                                 color: corBg ?? Colors.white,
                                 borderRadius: BorderRadius.circular(13),
@@ -456,8 +467,7 @@ class _QuizScreenState extends State<QuizScreen>
                                     width: 28,
                                     height: 28,
                                     decoration: BoxDecoration(
-                                      color: (corBg ??
-                                              AppTheme.creamDark),
+                                      color: (corBg ?? AppTheme.creamDark),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Center(
@@ -466,8 +476,7 @@ class _QuizScreenState extends State<QuizScreen>
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w800,
-                                          color: corTexto ??
-                                              AppTheme.textMid,
+                                          color: corTexto ?? AppTheme.textMid,
                                         ),
                                       ),
                                     ),

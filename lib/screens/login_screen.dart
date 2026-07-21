@@ -3,7 +3,6 @@ import '../core/theme/app_theme.dart';
 import 'home_screen.dart';
 import '../services/auth_service.dart';
 
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,41 +20,35 @@ class _LoginScreenState extends State<LoginScreen>
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
   final AuthService _authService = AuthService();
- Future<void> _loginGoogle() async {
-  try {
-    final user = await _authService.entrarComGoogle();
+  Future<void> _loginGoogle() async {
+    try {
+      final user = await _authService.entrarComGoogle();
 
-    print("Resultado Login Google:");
-    print(user);
+      print("Resultado Login Google:");
+      print(user);
 
-    if (user != null && mounted) {
-      print("Entrou!");
+      if (user != null && mounted) {
+        print("Entrou!");
 
-      Navigator.pushReplacement(
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => HomeScreen(nomeUsuario: "Usuário")),
+        );
+      } else {
+        print("Usuário veio nulo");
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Falha ao entrar com Google.")),
+        );
+      }
+    } catch (e) {
+      print(e);
+
+      ScaffoldMessenger.of(
         context,
-        MaterialPageRoute(
-          builder: (_) => HomeScreen(
-            nomeUsuario: "Usuário",
-          ),
-        ),
-      );
-    } else {
-      print("Usuário veio nulo");
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Falha ao entrar com Google."),
-        ),
-      );
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
-  } catch (e) {
-    print(e);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e.toString())),
-    );
   }
-}
 
   @override
   void initState() {
@@ -64,10 +57,7 @@ class _LoginScreenState extends State<LoginScreen>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnim = CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOut,
-    );
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
     _animController.forward();
   }
 
@@ -90,12 +80,10 @@ class _LoginScreenState extends State<LoginScreen>
     // Simula autenticação
     await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
-      Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => const LoginScreen(),
-    ),
-  );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+    );
   }
 
   @override
@@ -118,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen>
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: AppTheme.accent,
+                          color: const Color.fromARGB(249, 255, 255, 255),
                           borderRadius: BorderRadius.circular(22),
                           boxShadow: [
                             BoxShadow(
@@ -131,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen>
                         child: const Icon(
                           Icons.menu_book_rounded,
                           size: 44,
-                          color: Colors.white,
+                          color: Colors.black,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -266,33 +254,33 @@ class _LoginScreenState extends State<LoginScreen>
                           const SizedBox(height: 24),
 
                         // Botão principal
-  SizedBox(
-  width: double.infinity,
-  child: ElevatedButton(
-    onPressed: _carregando ? null : _entrar,
-    child: _carregando
-        ? const SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(
-              color: Colors.white,
-              strokeWidth: 2.5,
-            ),
-          )
-        : Text(_modoLogin ? 'Entrar' : 'Criar conta'),
-  ),
-),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _carregando ? null : _entrar,
+                            child: _carregando
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                : Text(_modoLogin ? 'Entrar' : 'Criar conta'),
+                          ),
+                        ),
 
-const SizedBox(height: 15),
+                        const SizedBox(height: 15),
 
-SizedBox(
-  width: double.infinity,
-  child: OutlinedButton.icon(
- icon: const Icon(Icons.g_mobiledata, size: 28),
-    label: const Text("Entrar com Google"),
-    onPressed: _loginGoogle,
-  ),
-),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.g_mobiledata, size: 28),
+                            label: const Text("Entrar com Google"),
+                            onPressed: _loginGoogle,
+                          ),
+                        ),
                         const SizedBox(height: 20),
 
                         // Divisor
@@ -300,7 +288,9 @@ SizedBox(
                           children: [
                             const Expanded(child: Divider()),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               child: Text(
                                 'ou continue como',
                                 style: TextStyle(
@@ -323,10 +313,8 @@ SizedBox(
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => const HomeScreen(
-                                    
-                                    nomeUsuario: 'Visitante' ,
+                                    nomeUsuario: 'Visitante',
                                   ),
-                                  
                                 ),
                               );
                             },

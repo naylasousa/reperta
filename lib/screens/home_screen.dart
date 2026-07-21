@@ -4,6 +4,7 @@ import '../data/repertoires.dart';
 import '../models/repertoire.dart';
 import '../widgets/repertoire_card.dart';
 import '../widgets/category_card.dart';
+import '../widgets/premium_bottom_nav.dart';
 import 'details_screen.dart';
 import 'quiz_screen.dart';
 import 'profile_screen.dart';
@@ -25,7 +26,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Repertorio> get _filtrados {
     return repertorios.where((r) {
-      final buscaOk = _busca.isEmpty ||
+      final buscaOk =
+          _busca.isEmpty ||
           r.titulo.toLowerCase().contains(_busca.toLowerCase()) ||
           r.autor.toLowerCase().contains(_busca.toLowerCase()) ||
           r.categoria.toLowerCase().contains(_busca.toLowerCase()) ||
@@ -63,20 +65,28 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header com gradiente
+          // ─── HEADER PREMIUM AZUL MARINHO ──────────────────────────
           Container(
             width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppTheme.primary, AppTheme.primaryLight],
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF0A2342), Color(0xFF163A63)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(28),
-                bottomRight: Radius.circular(28),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(32),
+                bottomRight: Radius.circular(32),
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0A2342).withOpacity(0.25),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
-            padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 30),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -90,38 +100,56 @@ class _HomeScreenState extends State<HomeScreen> {
                             'Olá, ${_primeiroNome(widget.nomeUsuario)} 👋',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 22,
+                              fontSize: 24,
                               fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
-                            'Pronto para arrasar na redação?',
+                            'Pronto para dominar a redação do ENEM?',
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withOpacity(0.82),
                               fontSize: 13,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
                       ),
                     ),
+
+                    // Logo premium
                     Container(
-                      width: 46,
-                      height: 46,
+                      width: 52,
+                      height: 52,
                       decoration: BoxDecoration(
-                        color: AppTheme.accent,
-                        borderRadius: BorderRadius.circular(13),
+                        color: const Color.fromARGB(255, 254, 255, 255),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color.fromARGB(
+                              255,
+                              35,
+                              12,
+                              248,
+                            ).withOpacity(0.35),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: const Icon(
                         Icons.menu_book_rounded,
-                        color: Colors.white,
-                        size: 26,
+                        color: Color.fromARGB(255, 0, 0, 0),
+                        size: 28,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
-                // Stats row
+
+                const SizedBox(height: 24),
+
+                // Estatísticas
                 Row(
                   children: [
                     _StatCard(
@@ -157,11 +185,14 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFD4A04A), Color(0xFFB07C2A)],
+                    colors: AppTheme.primaryGradient,
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  boxShadow: AppTheme.softShadow(
+                    color: const Color.fromARGB(255, 0, 16, 155),
+                  ),
                 ),
                 padding: const EdgeInsets.all(18),
                 child: Row(
@@ -254,8 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 final cat = categorias[i];
                 final cor = AppTheme.getCategoryColor(cat);
                 final icone = AppTheme.getCategoryIcon(cat);
-                final qtd =
-                    repertorios.where((r) => r.categoria == cat).length;
+                final qtd = repertorios.where((r) => r.categoria == cat).length;
                 return GestureDetector(
                   onTap: () {
                     setState(() {
@@ -264,45 +294,51 @@ class _HomeScreenState extends State<HomeScreen> {
                     });
                   },
                   child: Container(
-                    width: 112,
-                    margin: const EdgeInsets.only(right: 10),
+                    width: 126,
+                    margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppTheme.divider),
                     ),
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: cor.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            color: AppTheme.primary.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Icon(icone, color: cor, size: 22),
+                          child: Icon(icone, color: AppTheme.primary, size: 24),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          cat,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textDark,
-                            height: 1.15,
+
+                        const SizedBox(height: 8),
+
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              cat,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textDark,
+                                height: 1.05,
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
+
                         Text(
                           '$qtd itens',
                           style: const TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 10,
                             color: AppTheme.textLight,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -344,17 +380,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          ..._destaques.map((r) => RepertorioCard(
-                repertorio: r,
-                onFavoritoToggle: () => _toggleFavorito(r),
-                onTap: () => _abrirDetalhes(r),
-              )),
+          ..._destaques.map(
+            (r) => RepertorioCard(
+              repertorio: r,
+              onFavoritoToggle: () => _toggleFavorito(r),
+              onTap: () => _abrirDetalhes(r),
+            ),
+          ),
           const SizedBox(height: 20),
         ],
       ),
     );
   }
-
 
   // ─── ABA CATEGORIAS ──────────────────────────────────────────────
   Widget _buildCategorias() {
@@ -422,11 +459,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   if (_categoriaFiltro != null)
                     GestureDetector(
-                      onTap: () =>
-                          setState(() => _categoriaFiltro = null),
+                      onTap: () => setState(() => _categoriaFiltro = null),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.primary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
@@ -443,8 +481,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.close,
-                                size: 14, color: AppTheme.primary),
+                            const Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: AppTheme.primary,
+                            ),
                           ],
                         ),
                       ),
@@ -455,18 +496,54 @@ class _HomeScreenState extends State<HomeScreen> {
               TextField(
                 controller: _searchController,
                 onChanged: (v) => setState(() => _busca = v),
+                style: const TextStyle(
+                  color: AppTheme.textDark,
+                  fontWeight: FontWeight.w500,
+                ),
                 decoration: InputDecoration(
-                  hintText: 'Buscar por título, autor ou tema...',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: 'Buscar repertório, autor ou tema...',
+                  hintStyle: const TextStyle(
+                    color: AppTheme.textLight,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppTheme.primary,
+                    size: 24,
+                  ),
                   suffixIcon: _busca.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppTheme.primary,
+                          ),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _busca = '');
                           },
                         )
                       : null,
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 16,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: BorderSide(color: AppTheme.divider, width: 1.2),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(
+                      color: AppTheme.primary,
+                      width: 2,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -480,13 +557,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       selecionado: _categoriaFiltro == null,
                       onTap: () => setState(() => _categoriaFiltro = null),
                     ),
-                    ...getCategorias().map((cat) => _Chip(
-                          label: cat,
-                          selecionado: _categoriaFiltro == cat,
-                          onTap: () => setState(() =>
-                              _categoriaFiltro =
-                                  _categoriaFiltro == cat ? null : cat),
-                        )),
+                    ...getCategorias().map(
+                      (cat) => _Chip(
+                        label: cat,
+                        selecionado: _categoriaFiltro == cat,
+                        onTap: () => setState(
+                          () => _categoriaFiltro = _categoriaFiltro == cat
+                              ? null
+                              : cat,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -513,8 +594,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.search_off_rounded,
-                          size: 56, color: AppTheme.divider),
+                      Icon(
+                        Icons.search_off_rounded,
+                        size: 56,
+                        color: AppTheme.divider,
+                      ),
                       const SizedBox(height: 12),
                       const Text(
                         'Nenhum resultado encontrado',
@@ -582,8 +666,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       const Text(
                         'Toque em 🔖 em qualquer\nrepertório para salvar aqui.',
                         textAlign: TextAlign.center,
-                        style:
-                            TextStyle(color: AppTheme.textLight, fontSize: 13),
+                        style: TextStyle(
+                          color: AppTheme.textLight,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -627,73 +713,78 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-  _buildDashboard(),
-  _buildCategorias(),
-  _buildRepertorios(),
-  _buildFavoritos(),
-  const QuizScreen(),
-  const EssayScreen(),
-  ProfileScreen(
-    nomeUsuario: widget.nomeUsuario,
-  ),
-];
-    
+      _buildDashboard(),
+      _buildCategorias(),
+      _buildRepertorios(),
+      _buildFavoritos(),
+      const QuizScreen(),
+      const EssayScreen(),
+      ProfileScreen(nomeUsuario: widget.nomeUsuario),
+    ];
 
     return Scaffold(
       backgroundColor: AppTheme.cream,
-      body: SafeArea(child: screens[_navIndex]),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: AppTheme.divider)),
+      body: SafeArea(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          transitionBuilder: (child, animation) {
+            final slide = Tween<Offset>(
+              begin: const Offset(0, 0.02),
+              end: Offset.zero,
+            ).animate(animation);
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: slide, child: child),
+            );
+          },
+          child: KeyedSubtree(
+            key: ValueKey<int>(_navIndex),
+            child: screens[_navIndex],
+          ),
         ),
-        child: NavigationBar(
-          selectedIndex: _navIndex,
-          onDestinationSelected: (i) => setState(() => _navIndex = i),
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          elevation: 0,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard_rounded),
-              label: 'Início',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.category_outlined),
-              selectedIcon: Icon(Icons.category_rounded),
-              label: 'Categorias',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.search_outlined),
-              selectedIcon: Icon(Icons.search_rounded),
-              label: 'Repertórios',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bookmark_outline),
-              selectedIcon: Icon(Icons.bookmark_rounded),
-              label: 'Favoritos',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.quiz_outlined),
-              selectedIcon: Icon(Icons.quiz_rounded),
-              label: 'Quiz',
-            ),
-            NavigationDestination(
-            icon: Icon(Icons.edit_note_outlined),
-            selectedIcon: Icon(Icons.edit_note),
+      ),
+      bottomNavigationBar: PremiumBottomNav(
+        currentIndex: _navIndex,
+        onTap: (i) => setState(() => _navIndex = i),
+        items: const [
+          NavItemData(
+            icon: Icons.dashboard_outlined,
+            selectedIcon: Icons.dashboard_rounded,
+            label: 'Início',
+          ),
+          NavItemData(
+            icon: Icons.category_outlined,
+            selectedIcon: Icons.category_rounded,
+            label: 'Categorias',
+          ),
+          NavItemData(
+            icon: Icons.search_outlined,
+            selectedIcon: Icons.search_rounded,
+            label: 'Repertórios',
+          ),
+          NavItemData(
+            icon: Icons.bookmark_outline,
+            selectedIcon: Icons.bookmark_rounded,
+            label: 'Favoritos',
+          ),
+          NavItemData(
+            icon: Icons.quiz_outlined,
+            selectedIcon: Icons.quiz_rounded,
+            label: 'Quiz',
+          ),
+          NavItemData(
+            icon: Icons.edit_note_outlined,
+            selectedIcon: Icons.edit_note,
             label: 'Redação',
-            ),  
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Perfil',
-           ),
-           
-           
-          ],
-        ),
+          ),
+          NavItemData(
+            icon: Icons.person_outline,
+            selectedIcon: Icons.person,
+            label: 'Perfil',
+          ),
+        ],
       ),
     );
   }
@@ -755,22 +846,27 @@ class _Cabecalho extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             titulo,
             style: const TextStyle(
-              fontSize: 24,
+              fontSize: 28,
               fontWeight: FontWeight.w800,
               color: AppTheme.textDark,
+              letterSpacing: -0.6,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             subtitulo,
-            style: const TextStyle(fontSize: 13, color: AppTheme.textLight),
+            style: const TextStyle(
+              fontSize: 13.5,
+              color: AppTheme.textLight,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -794,21 +890,37 @@ class _Chip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        margin: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selecionado ? AppTheme.primary : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          gradient: selecionado
+              ? const LinearGradient(
+                  colors: [Color(0xFF0A2342), Color(0xFF163A63)],
+                )
+              : null,
+          color: selecionado ? null : Colors.white,
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: selecionado ? AppTheme.primary : AppTheme.divider,
+            color: selecionado ? Colors.transparent : AppTheme.divider,
+            width: 1.2,
           ),
+          boxShadow: selecionado
+              ? [
+                  BoxShadow(
+                    color: AppTheme.primary.withOpacity(0.22),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : [],
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
             color: selecionado ? Colors.white : AppTheme.textMid,
           ),
         ),
