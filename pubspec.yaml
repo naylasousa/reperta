@@ -37,7 +37,12 @@ dependencies:
   cloud_firestore: ^6.5.0
   firebase_auth: ^6.0.0
   google_sign_in: ^6.2.1
-  shared_preferences: ^2.2.3
+
+  # Persistência local
+  shared_preferences: ^2.3.2
+
+  # Selecionar imagens da galeria
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:

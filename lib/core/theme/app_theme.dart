@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // ────────────────────────────────────────────────────────────────
-  // Identidade Visual Premium — Azul Marinho Elegante
-  // ────────────────────────────────────────────────────────────────
-
-  /// Azul marinho — cor primária, usada em CTAs, header e destaques.
-  /// Azul marinho premium
+  
   static const Color primary = Color(0xFF0A2342);
 
   /// Azul marinho intermediário
@@ -291,6 +286,31 @@ class AppTheme {
         contentTextStyle: const TextStyle(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: const Color(0xFF121212),
+
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: primary,
+        brightness: Brightness.dark,
+      ),
+
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+      ),
+
+      cardTheme: CardThemeData(
+        color: const Color(0xFF1E1E1E),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
     );
   }

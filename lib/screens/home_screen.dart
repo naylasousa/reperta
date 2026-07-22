@@ -127,12 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color.fromARGB(
-                              255,
-                              35,
-                              12,
-                              248,
-                            ).withOpacity(0.35),
+                            color: const Color.fromARGB(255, 176, 191, 255).withOpacity(0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 6),
                           ),
