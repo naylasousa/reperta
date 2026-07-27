@@ -9,9 +9,11 @@ import 'details_screen.dart';
 import 'quiz_screen.dart';
 import 'profile_screen.dart';
 import 'essay_screen.dart';
+import '../services/firestore_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final String nomeUsuario;
+
   const HomeScreen({super.key, required this.nomeUsuario});
 
   @override
@@ -19,7 +21,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final FirestoreService firestore = FirestoreService();
   int _navIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    carregarFavoritos();
+  }
+
   final TextEditingController _searchController = TextEditingController();
   String _busca = '';
   String? _categoriaFiltro;
@@ -45,14 +54,32 @@ class _HomeScreenState extends State<HomeScreen> {
     return marcados.isNotEmpty ? marcados : repertorios.take(6).toList();
   }
 
-  void _toggleFavorito(Repertorio r) {
-    setState(() => r.isFavorito = !r.isFavorito);
+  Future<void> _toggleFavorito(Repertorio r) async {
+    setState(() {
+      r.isFavorito = !r.isFavorito;
+    });
+
+    if (r.isFavorito) {
+      await firestore.salvarFavorito(r.titulo);
+    } else {
+      await firestore.removerFavorito(r.titulo);
+    }
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> carregarFavoritos() async {
+    final favoritos = await firestore.carregarFavoritos();
+
+    setState(() {
+      for (var r in repertorios) {
+        r.isFavorito = favoritos.contains(r.titulo);
+      }
+    });
   }
 
   // ─── ABA DASHBOARD ───────────────────────────────────────────────
@@ -127,7 +154,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color.fromARGB(255, 176, 191, 255).withOpacity(0.35),
+                            color: const Color.fromARGB(
+                              255,
+                              176,
+                              191,
+                              255,
+                            ).withOpacity(0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 6),
                           ),
