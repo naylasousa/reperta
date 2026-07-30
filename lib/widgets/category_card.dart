@@ -43,21 +43,31 @@ class CategoriaCard extends StatelessWidget {
                 ),
                 child: Icon(icone, size: 28, color: cor),
               ),
+
               const SizedBox(height: 10),
-              Text(
-                titulo,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: AppTheme.textDark,
+
+              Expanded(
+                child: Center(
+                  child: Text(
+                    titulo,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: AppTheme.textDark,
+                      height: 1.15,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
+
               Text(
                 '$quantidade repertórios',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppTheme.textLight,

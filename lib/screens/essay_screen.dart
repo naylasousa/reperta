@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/draft_service.dart';
+import '../models/essay_entry.dart';
 import '../core/theme/app_theme.dart';
+import 'essay_detail_screen.dart';
 
 class EssayScreen extends StatefulWidget {
   const EssayScreen({super.key});
@@ -11,15 +14,21 @@ class EssayScreen extends StatefulWidget {
 
 class _EssayScreenState extends State<EssayScreen>
     with SingleTickerProviderStateMixin {
-  final TextEditingController _controller = TextEditingController();
+  final TextEditingController _tituloController = TextEditingController();
+  final TextEditingController _textoController = TextEditingController();
   final DraftService _draftService = DraftService();
 
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
+  Timer? _autoSaveTimer;
+
   int palavras = 0;
   int caracteres = 0;
   final int metaPalavras = 900;
+
+  bool _carregandoHistorico = true;
+  List<EssayEntry> _historico = [];
 
   @override
   void initState() {
@@ -36,48 +45,104 @@ class _EssayScreenState extends State<EssayScreen>
     );
 
     _carregarRascunho();
+    _carregarHistorico();
 
-    _controller.addListener(_atualizarContadores);
+    _textoController.addListener(_aoEditar);
+    _tituloController.addListener(_agendarAutoSave);
 
     _animationController.forward();
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_atualizarContadores);
-    _controller.dispose();
+    _autoSaveTimer?.cancel();
+    _textoController.removeListener(_aoEditar);
+    _tituloController.removeListener(_agendarAutoSave);
+    _tituloController.dispose();
+    _textoController.dispose();
     _animationController.dispose();
     super.dispose();
   }
 
   Future<void> _carregarRascunho() async {
-    _controller.text = await _draftService.loadDraft();
+    _textoController.text = await _draftService.loadDraft();
+    _tituloController.text = await _draftService.loadDraftTitle();
     _atualizarContadores();
   }
 
+  Future<void> _carregarHistorico() async {
+    final historico = await _draftService.loadHistory();
+    if (!mounted) return;
+    setState(() {
+      _historico = historico;
+      _carregandoHistorico = false;
+    });
+  }
+
+  void _aoEditar() {
+    _atualizarContadores();
+    _agendarAutoSave();
+  }
+
+  void _agendarAutoSave() {
+    _autoSaveTimer?.cancel();
+    _autoSaveTimer = Timer(const Duration(milliseconds: 800), () {
+      _draftService.saveDraft(
+        _textoController.text,
+        titulo: _tituloController.text,
+      );
+    });
+  }
+
   void _atualizarContadores() {
-    final texto = _controller.text;
+    final texto = _textoController.text;
 
     final novasPalavras = texto
         .trim()
-        .split(RegExp(r'\\s+'))
+        .split(RegExp(r'\s+'))
         .where((e) => e.isNotEmpty)
         .length;
 
     setState(() {
       caracteres = texto.length;
-      palavras = novasPalavras;
+      palavras = texto.trim().isEmpty ? 0 : novasPalavras;
     });
   }
 
-  Future<void> _salvar() async {
-    await _draftService.saveDraft(_controller.text);
+  double get progresso => (palavras / metaPalavras).clamp(0, 1);
+
+  Future<void> _salvarNoHistorico() async {
+    if (_textoController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escreva sua redação antes de salvar.')),
+      );
+      return;
+    }
+
+    final nota = await _pedirNota();
+    // Usuário fechou o diálogo sem confirmar (voltou ao editor de propósito)
+    if (nota == _canceladoPeloUsuario) return;
+
+    final entry = await _draftService.addToHistory(
+      titulo: _tituloController.text,
+      texto: _textoController.text,
+      palavras: palavras,
+      nota: nota,
+    );
+
+    await _draftService.deleteDraft();
 
     if (!mounted) return;
 
+    setState(() {
+      _historico = [entry, ..._historico];
+      _tituloController.clear();
+      _textoController.clear();
+    });
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Redação salva com sucesso!'),
+        content: const Text('Redação salva no seu histórico!'),
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppTheme.primary,
         shape: RoundedRectangleBorder(
@@ -87,14 +152,77 @@ class _EssayScreenState extends State<EssayScreen>
     );
   }
 
-  double get progresso => (palavras / metaPalavras).clamp(0, 1);
+  // Sentinela para diferenciar "usuário cancelou" de "usuário deixou em branco"
+  static const int _canceladoPeloUsuario = -1;
+
+  Future<int?> _pedirNota() async {
+    final controller = TextEditingController();
+
+    return showDialog<int?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        ),
+        title: const Text('Salvar redação'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Se você já recebeu uma correção, pode registrar a nota (0 a 1000). Isso é opcional.',
+              style: TextStyle(color: AppTheme.textMid),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                hintText: 'Ex: 920',
+                prefixIcon: Icon(Icons.grade_rounded),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, _canceladoPeloUsuario),
+            child: const Text('Voltar a editar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final texto = controller.text.trim();
+              final nota = int.tryParse(texto);
+              Navigator.pop(context, (nota != null && nota >= 0 && nota <= 1000) ? nota : null);
+            },
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _abrirRedacaoSalva(EssayEntry entry) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EssayDetailScreen(entry: entry),
+      ),
+    ).then((removido) {
+      if (removido == true) {
+        setState(() {
+          _historico.removeWhere((e) => e.id == entry.id);
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.cream,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _salvar,
+        onPressed: _salvarNoHistorico,
         backgroundColor: AppTheme.primary,
         icon: const Icon(Icons.save_rounded, color: Colors.white),
         label: const Text(
@@ -117,13 +245,13 @@ class _EssayScreenState extends State<EssayScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHeader(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppTheme.spaceXl),
                       _buildStatsGrid(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppTheme.spaceXl),
                       _buildProgressCard(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppTheme.spaceXl),
                       _buildEditorCard(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppTheme.spaceXl),
                       _buildHistorySection(),
                       const SizedBox(height: 100),
                     ],
@@ -159,16 +287,65 @@ class _EssayScreenState extends State<EssayScreen>
             ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppTheme.primaryLighter,
-            borderRadius: BorderRadius.circular(16),
+        if (_textoController.text.isNotEmpty ||
+            _tituloController.text.isNotEmpty)
+          IconButton(
+            tooltip: 'Começar uma nova redação',
+            onPressed: _confirmarNovaRedacao,
+            icon: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryLighter,
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              child: Icon(Icons.add_rounded, color: AppTheme.primary),
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryLighter,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: Icon(Icons.edit_note_rounded, color: AppTheme.primary),
           ),
-          child: Icon(Icons.edit_note_rounded, color: AppTheme.primary),
-        ),
       ],
     );
+  }
+
+  Future<void> _confirmarNovaRedacao() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        ),
+        title: const Text('Começar nova redação?'),
+        content: const Text(
+          'O texto atual ainda não salvo no histórico será substituído.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Começar nova'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar == true) {
+      await _draftService.deleteDraft();
+      if (!mounted) return;
+      setState(() {
+        _tituloController.clear();
+        _textoController.clear();
+      });
+    }
   }
 
   Widget _buildStatsGrid() {
@@ -206,14 +383,8 @@ class _EssayScreenState extends State<EssayScreen>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+        boxShadow: AppTheme.softShadow(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +394,7 @@ class _EssayScreenState extends State<EssayScreen>
               Icon(Icons.trending_up_rounded, color: AppTheme.primary),
               const SizedBox(width: 8),
               const Text(
-                'Progresso de Estudos',
+                'Progresso desta redação',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
@@ -247,7 +418,7 @@ class _EssayScreenState extends State<EssayScreen>
           ),
           const SizedBox(height: 12),
           Text(
-            '${(progresso * 100).toInt()}% da meta concluída',
+            '${(progresso * 100).toInt()}% da meta de palavras concluída',
             style: TextStyle(
               color: AppTheme.textMid,
               fontWeight: FontWeight.w500,
@@ -262,20 +433,15 @@ class _EssayScreenState extends State<EssayScreen>
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+        boxShadow: AppTheme.softShadow(),
       ),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: TextField(
+              controller: _tituloController,
               decoration: InputDecoration(
                 hintText: 'Título da redação',
                 filled: true,
@@ -295,13 +461,13 @@ class _EssayScreenState extends State<EssayScreen>
           SizedBox(
             height: 420,
             child: TextField(
-              controller: _controller,
+              controller: _textoController,
               expands: true,
               maxLines: null,
               keyboardType: TextInputType.multiline,
               decoration: InputDecoration(
                 hintText:
-                    'Introdução\\n\\nApresente o tema, contextualize o problema e formule sua tese...',
+                    'Introdução\n\nApresente o tema, contextualize o problema e formule sua tese...',
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(20),
                 hintStyle: TextStyle(color: AppTheme.textLight),
@@ -319,12 +485,6 @@ class _EssayScreenState extends State<EssayScreen>
   }
 
   Widget _buildHistorySection() {
-    final historico = [
-      {'tema': 'Desigualdade social', 'nota': '920', 'data': '20/07'},
-      {'tema': 'Saúde mental', 'nota': '880', 'data': '18/07'},
-      {'tema': 'Educação digital', 'nota': '900', 'data': '15/07'},
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -336,16 +496,43 @@ class _EssayScreenState extends State<EssayScreen>
               ),
         ),
         const SizedBox(height: 16),
-        ...historico.map(
-          (item) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _HistoryCard(
-              tema: item['tema']!,
-              nota: item['nota']!,
-              data: item['data']!,
+        if (_carregandoHistorico)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (_historico.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              border: Border.all(color: AppTheme.divider),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.history_edu_rounded,
+                    color: AppTheme.textLight, size: 36),
+                const SizedBox(height: 10),
+                Text(
+                  'Nenhuma redação salva ainda.\nEscreva e toque em "Salvar Redação".',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppTheme.textMid),
+                ),
+              ],
+            ),
+          )
+        else
+          ..._historico.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _HistoryCard(
+                entry: item,
+                onTap: () => _abrirRedacaoSalva(item),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -368,14 +555,8 @@ class _StatCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        boxShadow: AppTheme.softShadow(),
       ),
       child: Column(
         children: [
@@ -410,70 +591,80 @@ class _StatCard extends StatelessWidget {
 }
 
 class _HistoryCard extends StatelessWidget {
-  final String tema;
-  final String nota;
-  final String data;
+  final EssayEntry entry;
+  final VoidCallback onTap;
 
   const _HistoryCard({
-    required this.tema,
-    required this.nota,
-    required this.data,
+    required this.entry,
+    required this.onTap,
   });
+
+  String _formatarData(DateTime data) {
+    return '${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppTheme.divider),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryLighter,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Center(
-              child: Text(
-                nota,
-                style: TextStyle(
-                  color: AppTheme.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          border: Border.all(color: AppTheme.divider),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryLighter,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Center(
+                child: entry.nota != null
+                    ? Text(
+                        '${entry.nota}',
+                        style: TextStyle(
+                          color: AppTheme.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      )
+                    : Icon(Icons.description_rounded, color: AppTheme.primary),
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tema,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.titulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Última edição em $data',
-                  style: TextStyle(
-                    color: AppTheme.textMid,
-                    fontSize: 13,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${entry.palavras} palavras • ${_formatarData(entry.data)}',
+                    style: TextStyle(
+                      color: AppTheme.textMid,
+                      fontSize: 13,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: AppTheme.textLight),
-        ],
+            Icon(Icons.chevron_right_rounded, color: AppTheme.textLight),
+          ],
+        ),
       ),
     );
   }

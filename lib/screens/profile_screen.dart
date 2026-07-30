@@ -5,6 +5,7 @@ import '../main.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/auth_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String nomeUsuario;
@@ -293,46 +294,8 @@ Future<void> _carregarImagemPerfil() async {
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          _buildLevelProgress(),
         ],
       ),
-    );
-  }
-
-  Widget _buildLevelProgress() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Text('Progresso do nível', style: TextStyle(color: Colors.white70)),
-            Text(
-              '78%',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 0.78),
-          duration: const Duration(milliseconds: 900),
-          builder: (context, value, child) {
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: LinearProgressIndicator(
-                value: value,
-                minHeight: 10,
-                backgroundColor: Colors.white24,
-                valueColor: const AlwaysStoppedAnimation(Colors.white),
-              ),
-            );
-          },
-        ),
-      ],
     );
   }
 
@@ -406,6 +369,13 @@ Future<void> _carregarImagemPerfil() async {
             subtitle: 'Gerenciar permissões',
             onTap: () => Navigator.pushNamed(context, '/privacy'),
           ),
+          const Divider(height: 1),
+          _SettingsTile(
+            icon: Icons.settings_rounded,
+            title: 'Configurações',
+            subtitle: 'Aparência, notificações e app',
+            onTap: () => Navigator.pushNamed(context, '/settings'),
+          ),
         ],
       ),
     );
@@ -416,6 +386,13 @@ Future<void> _carregarImagemPerfil() async {
       title: 'Suporte',
       child: Column(
         children: [
+          _SettingsTile(
+            icon: Icons.support_agent_rounded,
+            title: 'Suporte',
+            subtitle: 'Fale com a gente ou reporte um problema',
+            onTap: () => Navigator.pushNamed(context, '/support'),
+          ),
+          const Divider(height: 1),
           _SettingsTile(
             icon: Icons.help_rounded,
             title: 'Central de Ajuda',
@@ -442,7 +419,7 @@ Future<void> _carregarImagemPerfil() async {
       height: 56,
       child: ElevatedButton.icon(
         onPressed: () async {
-          await FirebaseAuth.instance.signOut();
+          await AuthService().sair();
         },
         icon: const Icon(Icons.logout_rounded),
         label: const Text(

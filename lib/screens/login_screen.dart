@@ -3,6 +3,8 @@ import '../core/theme/app_theme.dart';
 import 'home_screen.dart';
 import '../services/auth_service.dart';
 
+final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -16,7 +18,6 @@ class _LoginScreenState extends State<LoginScreen>
   final _senhaController = TextEditingController();
   bool _verSenha = false;
   bool _carregando = false;
-  bool _modoLogin = true; // true = Login, false = Cadastro
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
   final AuthService _authService = AuthService();
@@ -50,6 +51,32 @@ class _LoginScreenState extends State<LoginScreen>
     }
   }
 
+  Future<void> _recuperarSenha() async {
+    final email = _emailController.text.trim();
+
+    if (email.isEmpty || !_emailRegex.hasMatch(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Digite seu e-mail no campo acima para recuperar a senha.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await _authService.enviarResetSenha(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Enviamos um link de recuperação para $email.')),
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.mensagem)),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -70,20 +97,60 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Future<void> _entrar() async {
-    if (_emailController.text.isEmpty || _senhaController.text.isEmpty) {
+    final email = _emailController.text.trim();
+    final senha = _senhaController.text;
+
+    if (email.isEmpty || senha.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Preencha todos os campos.')),
       );
       return;
     }
+
+    if (!_emailRegex.hasMatch(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Digite um e-mail válido.')),
+      );
+      return;
+    }
+
+    if (senha.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A senha precisa ter pelo menos 6 caracteres.')),
+      );
+      return;
+    }
+
     setState(() => _carregando = true);
-    // Simula autenticação
-    await Future.delayed(const Duration(milliseconds: 1200));
-    if (!mounted) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
+
+    try {
+      final user = await _authService.entrarComEmail(email: email, senha: senha);
+
+      if (!mounted) return;
+
+      if (user != null) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(
+              nomeUsuario: user.displayName ?? (email.split('@').first),
+            ),
+          ),
+        );
+      }
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.mensagem)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro inesperado: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _carregando = false);
+    }
   }
 
   @override
@@ -163,29 +230,14 @@ class _LoginScreenState extends State<LoginScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Toggle Login / Cadastro
-                        Container(
-                          decoration: BoxDecoration(
-                            color: AppTheme.creamDark,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.all(4),
-                          child: Row(
-                            children: [
-                              _ToggleBtn(
-                                label: 'Entrar',
-                                ativo: _modoLogin,
-                                onTap: () => setState(() => _modoLogin = true),
-                              ),
-                              _ToggleBtn(
-                                label: 'Criar conta',
-                                ativo: !_modoLogin,
-                                onTap: () => setState(() => _modoLogin = false),
-                              ),
-                            ],
+                        Text(
+                          'Entrar',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 24),
 
                         // Campo e-mail
                         const Text(
@@ -235,23 +287,20 @@ class _LoginScreenState extends State<LoginScreen>
                           ),
                         ),
 
-                        if (_modoLogin) ...[
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () {},
-                              child: const Text(
-                                'Esqueceu a senha?',
-                                style: TextStyle(
-                                  color: AppTheme.primaryLighter,
-                                  fontSize: 13,
-                                ),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _recuperarSenha,
+                            child: const Text(
+                              'Esqueceu a senha?',
+                              style: TextStyle(
+                                color: AppTheme.primaryLighter,
+                                fontSize: 13,
                               ),
                             ),
                           ),
-                        ] else
-                          const SizedBox(height: 24),
+                        ),
 
                         // Botão principal
                         SizedBox(
@@ -267,7 +316,7 @@ class _LoginScreenState extends State<LoginScreen>
                                       strokeWidth: 2.5,
                                     ),
                                   )
-                                : Text(_modoLogin ? 'Entrar' : 'Criar conta'),
+                                : const Text('Entrar'),
                           ),
                         ),
 
@@ -336,44 +385,6 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ToggleBtn extends StatelessWidget {
-  final String label;
-  final bool ativo;
-  final VoidCallback onTap;
-
-  const _ToggleBtn({
-    required this.label,
-    required this.ativo,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: ativo ? AppTheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: ativo ? Colors.white : AppTheme.textLight,
-            ),
           ),
         ),
       ),

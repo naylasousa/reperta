@@ -1,8 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/theme/app_theme.dart';
 
 class SupportScreen extends StatelessWidget {
   const SupportScreen({super.key});
+
+  static const _emailSuporte = 'suporte@reperta.com';
+
+  Future<void> _abrirEmail(
+    BuildContext context, {
+    required String assunto,
+  }) async {
+    final uri = Uri(
+      scheme: 'mailto',
+      path: _emailSuporte,
+      query: 'subject=${Uri.encodeComponent(assunto)}',
+    );
+
+    final abriu = await launchUrl(uri);
+
+    if (!abriu && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não encontramos um app de e-mail. Escreva para $_emailSuporte.',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +48,7 @@ class SupportScreen extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [AppTheme.primary, AppTheme.primaryLight],
               ),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(AppTheme.radiusXl),
             ),
             child: const Column(
               children: [
@@ -54,52 +80,62 @@ class SupportScreen extends StatelessWidget {
             icon: Icons.help_outline_rounded,
             title: 'Perguntas Frequentes',
             subtitle: 'Dúvidas sobre repertórios, quizzes e redação',
+            onTap: () => Navigator.pushNamed(context, '/help'),
           ),
           const SizedBox(height: 12),
           _supportCard(
             icon: Icons.chat_bubble_outline_rounded,
             title: 'Falar com o suporte',
             subtitle: 'Envie uma mensagem para nossa equipe',
+            onTap: () => _abrirEmail(context, assunto: 'Fale conosco - Reperta+'),
           ),
           const SizedBox(height: 12),
           _supportCard(
             icon: Icons.bug_report_outlined,
             title: 'Reportar problema',
             subtitle: 'Encontrou um erro no aplicativo?',
+            onTap: () => _abrirEmail(context, assunto: 'Reportar problema - Reperta+'),
           ),
           const SizedBox(height: 12),
           _supportCard(
             icon: Icons.lightbulb_outline_rounded,
             title: 'Enviar sugestão',
             subtitle: 'Ajude a melhorar o Reperta+',
+            onTap: () => _abrirEmail(context, assunto: 'Sugestão - Reperta+'),
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(color: AppTheme.divider),
             ),
             child: Column(
-              children: const [
-                Text(
-                  'Contato',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+              children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Contato',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
-                SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(Icons.email_rounded, color: AppTheme.primary),
-                    SizedBox(width: 10),
-                    Text('suporte@reperta.com'),
-                  ],
+                const SizedBox(height: 10),
+                InkWell(
+                  onTap: () => _abrirEmail(context, assunto: 'Fale conosco - Reperta+'),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.email_rounded, color: AppTheme.primary),
+                      SizedBox(width: 10),
+                      Text(_emailSuporte),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 8),
-                Row(
+                const SizedBox(height: 8),
+                const Row(
                   children: [
                     Icon(Icons.schedule_rounded, color: AppTheme.primary),
                     SizedBox(width: 10),
@@ -118,18 +154,13 @@ class SupportScreen extends StatelessWidget {
     required IconData icon,
     required String title,
     required String subtitle,
+    required VoidCallback onTap,
   }) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        boxShadow: AppTheme.softShadow(),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(18),
@@ -151,7 +182,7 @@ class SupportScreen extends StatelessWidget {
           child: Text(subtitle),
         ),
         trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () {},
+        onTap: onTap,
       ),
     );
   }

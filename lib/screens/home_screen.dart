@@ -437,7 +437,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1.05,
+              childAspectRatio: 0.88,
             ),
             itemCount: cats.length,
             itemBuilder: (context, index) {
